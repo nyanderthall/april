@@ -147,14 +147,14 @@ footer { text-align: center; font-size: 13px; color: var(--muted); }
 
   <section class="letter book" id="book">
     <div class="leaf under" aria-hidden="true" id="pagePrev">
-      <div class="eyebrow">November 2026</div>
+      <div class="eyebrow">Chapter: November 2026 · Page 1,004</div>
       <h2>Last month's letter</h2>
       <div class="lt" id="letterPrev"></div>
       <p class="sign">— <span>Nyan</span></p>
       <button type="button" class="turn back" id="turnBack">‹ Back to this month</button>
     </div>
     <div class="leaf top" id="pageNow">
-      <div class="eyebrow">December 2026</div>
+      <div class="eyebrow">Chapter: December 2026 · Page <span id="pageNum">—</span></div>
       <h2>This month's letter</h2>
       <div class="lt" id="letterNow"></div>
       <p class="sign">— <span>Nyan</span></p>
@@ -268,6 +268,7 @@ lb.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive
 lb.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
 
 const book = document.getElementById("book");
+document.getElementById("pageNum").textContent = days.toLocaleString("en-US");
 document.getElementById("turnPage").addEventListener("click", () => { book.classList.add("turned"); book.scrollIntoView({ behavior: "smooth", block: "start" }); document.getElementById("pagePrev").setAttribute("aria-hidden","false"); document.getElementById("pageNow").setAttribute("aria-hidden","true"); });
 document.getElementById("turnBack").addEventListener("click", () => { book.classList.remove("turned"); book.scrollIntoView({ behavior: "smooth", block: "start" }); document.getElementById("pagePrev").setAttribute("aria-hidden","true"); document.getElementById("pageNow").setAttribute("aria-hidden","false"); });
 
