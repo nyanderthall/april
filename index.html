@@ -103,6 +103,7 @@ button:active { transform: scale(.97); }
 .day summary span { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .day .grid { padding-bottom: 14px; }
 .lbn { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 26px; line-height: 1; }
+.lbn:active { transform: translateY(-50%) scale(.95); }
 .lbn.prev { left: calc(10px + env(safe-area-inset-left, 0px)); }
 .lbn.next2 { right: calc(10px + env(safe-area-inset-right, 0px)); }
 .lb { grid-template-rows: auto auto; align-content: center; gap: 12px; }
@@ -445,7 +446,9 @@ const closeLb = () => { lb.hidden = true; lbPanel.hidden = true; lbImg.removeAtt
 document.getElementById("lbClose").addEventListener("click", closeLb);
 document.getElementById("lbPrev").addEventListener("click", () => show(cur - 1));
 document.getElementById("lbNext").addEventListener("click", () => show(cur + 1));
-lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
+let downOnBg = false;
+lb.addEventListener("pointerdown", e => { downOnBg = e.target === lb; });
+lb.addEventListener("click", e => { if (e.target === lb && downOnBg) closeLb(); downOnBg = false; });
 document.addEventListener("keydown", e => { if (lb.hidden) return; if (e.key === "Escape") closeLb(); if (e.key === "ArrowLeft") show(cur - 1); if (e.key === "ArrowRight") show(cur + 1); });
 let sx = null;
 lb.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
