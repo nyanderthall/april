@@ -507,6 +507,14 @@ const updLbBtn = () => { const n = allComments ? allComments.filter(c => c.targe
 lbCBtn.addEventListener("click", e => { e.stopPropagation(); lbBox.dataset.target = photoTarget(); renderBox(lbBox); lbPanel.hidden = false; });
 lbPanel.addEventListener("click", e => e.stopPropagation());
 ["touchstart","touchend"].forEach(t => lbPanel.addEventListener(t, e => e.stopPropagation(), { passive: true }));
+// Visit log: records when the page is opened (device type only). Opening the site once with #me at the end stops your own visits from counting.
+(() => {
+  if (location.hash === "#me") { store.set("isNyan", "1"); }
+  if (store.get("isNyan")) return;
+  const ua = navigator.userAgent;
+  const dev = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "Mac" : "Other";
+  rpc("log_visit", { p_device: dev, p_unlocked: !!secret }).catch(() => {});
+})();
 (async () => { if (secret) await loadComments(); renderAll(); })();
 
 
