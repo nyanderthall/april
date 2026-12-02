@@ -47,6 +47,16 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 button:active { transform: scale(.97); }
 
 .letter { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px 20px; display: grid; gap: 12px; }
+.book { display: grid; padding: 0; background: none; border: 0; perspective: 1600px; }
+.leaf { grid-area: 1 / 1; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px 20px; display: grid; gap: 12px; align-content: start; backface-visibility: hidden; transform-origin: left center; transition: transform .9s cubic-bezier(.4,.1,.2,1), box-shadow .9s; }
+.leaf { background-image: repeating-linear-gradient(to bottom, transparent 0 33px, var(--line) 33px 34px); background-position: 0 96px; }
+.leaf.under { box-shadow: inset 0 0 0 1px var(--line); }
+.leaf.top { z-index: 2; box-shadow: 0 10px 26px rgba(80,30,55,.10); }
+.book.turned .leaf.top { transform: rotateY(-180deg); box-shadow: 0 0 0 rgba(0,0,0,0); pointer-events: none; }
+.book:not(.turned) .leaf.under { visibility: hidden; transition: visibility 0s .9s; }
+.turn { justify-self: end; background: none; color: var(--wine); border: 1px solid var(--wine); padding: 10px 16px; font-size: 14px; }
+.turn.back { justify-self: start; }
+@media (prefers-reduced-motion: reduce) { .leaf { transition: none; } }
 .lt { display: grid; gap: 14px; }
 .letter .eyebrow { text-align: left; }
 .past { border-top: 1px dashed var(--line); padding-top: 12px; }
@@ -135,19 +145,21 @@ footer { text-align: center; font-size: 13px; color: var(--muted); }
     <div class="count" id="count"></div>
   </section>
 
-  <section class="letter">
-    <div class="eyebrow">December 2026</div>
-    <h2>This month's letter</h2>
-    <div class="lt" id="letterNow"></div>
-    <p class="sign">— <span>Nyan</span></p>
-    <details class="past">
-      <summary>Read last month's letter</summary>
-      <div class="pastbody">
-        <div class="eyebrow">November 2026</div>
-        <div class="lt" id="letterPrev"></div>
-        <p class="sign">— <span>Nyan</span></p>
-      </div>
-    </details>
+  <section class="letter book" id="book">
+    <div class="leaf under" aria-hidden="true" id="pagePrev">
+      <div class="eyebrow">November 2026</div>
+      <h2>Last month's letter</h2>
+      <div class="lt" id="letterPrev"></div>
+      <p class="sign">— <span>Nyan</span></p>
+      <button type="button" class="turn back" id="turnBack">‹ Back to this month</button>
+    </div>
+    <div class="leaf top" id="pageNow">
+      <div class="eyebrow">December 2026</div>
+      <h2>This month's letter</h2>
+      <div class="lt" id="letterNow"></div>
+      <p class="sign">— <span>Nyan</span></p>
+      <button type="button" class="turn" id="turnPage">Read last month's letter ›</button>
+    </div>
   </section>
 
   <section class="adv">
@@ -199,7 +211,8 @@ const REASONS = [
   "Your laugh is the cutest sound in my whole world",
   "You love me unconditionally",
   "You came all the way to America to strengthen our bond and save us",
-  "You make me shine, like the moon lit up by the sun"
+  "You make me shine, like the moon lit up by the sun",
+  "You ate lobster with me even though your teeth ached, because you knew I wanted it. That's real love."
 ];
 // ======================
 
@@ -253,6 +266,10 @@ document.addEventListener("keydown", e => { if (lb.hidden) return; if (e.key ===
 let sx = null;
 lb.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
 lb.addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+
+const book = document.getElementById("book");
+document.getElementById("turnPage").addEventListener("click", () => { book.classList.add("turned"); book.scrollIntoView({ behavior: "smooth", block: "start" }); document.getElementById("pagePrev").setAttribute("aria-hidden","false"); document.getElementById("pageNow").setAttribute("aria-hidden","true"); });
+document.getElementById("turnBack").addEventListener("click", () => { book.classList.remove("turned"); book.scrollIntoView({ behavior: "smooth", block: "start" }); document.getElementById("pagePrev").setAttribute("aria-hidden","true"); document.getElementById("pageNow").setAttribute("aria-hidden","false"); });
 
 let order = REASONS.map((_, i) => i).sort(() => Math.random() - .5), pos = -1;
 const el = document.getElementById("reason"), countEl = document.getElementById("count");
