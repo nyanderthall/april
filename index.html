@@ -120,6 +120,7 @@ button:active { transform: scale(.97); }
 .cform input, .cform textarea { font: 15px var(--body); color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
 .cform textarea { min-height: 70px; resize: vertical; }
 .cform button { justify-self: end; padding: 10px 18px; font-size: 14px; }
+.cq { display: grid; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ink); }
 .cerr { margin: 0; font-size: 13px; color: var(--wine); }
 .lbcbtn { justify-self: center; background: rgba(255,255,255,.14); color: #fbeef4; border: 1px solid rgba(255,255,255,.3); padding: 8px 16px; font-size: 14px; }
 .lbpanel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 62vh; overflow-y: auto; background: var(--card); color: var(--ink); border-radius: 18px 18px 0 0; padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); box-shadow: 0 -10px 30px rgba(0,0,0,.3); z-index: 3; }
@@ -473,9 +474,13 @@ function renderBox(box) {
   const h = document.createElement("h3"); h.textContent = "💬 Comments"; box.appendChild(h);
   if (!secret || !allComments) {
     const f = document.createElement("form"); f.className = "cform";
-    f.innerHTML = '<p class="cempty">🔒 Enter our secret word to read and leave comments.</p><input type="password" autocomplete="off" placeholder="Our secret word" aria-label="Secret word"><button type="submit">Unlock</button><p class="cerr" hidden></p>';
-    f.addEventListener("submit", async e => { e.preventDefault(); const v = f.querySelector("input").value; const err = f.querySelector(".cerr");
-      try { if (await rpc("check_secret", { p_secret: v })) { secret = v; store.set("ourSecret", v); await loadComments(); renderAll(); } else { err.textContent = "That's not our word. Try again 🙈"; err.hidden = false; } }
+    f.innerHTML = '<p class="cempty">🔒 Answer our three secret questions to read and leave comments.</p>'
+      + '<label class="cq">What do I call you when you\'re mad?<input autocomplete="off" required></label>'
+      + '<label class="cq">What\'s your most famous phrase?<input autocomplete="off" required></label>'
+      + '<label class="cq">Where did we meet?<input autocomplete="off" required></label>'
+      + '<button type="submit">Unlock 💕</button><p class="cerr" hidden></p>';
+    f.addEventListener("submit", async e => { e.preventDefault(); const v = [...f.querySelectorAll("input")].map(i => i.value.replace(/\|/g, " ")).join("|"); const err = f.querySelector(".cerr");
+      try { if (await rpc("check_secret", { p_secret: v })) { secret = v; store.set("ourSecret", v); await loadComments(); renderAll(); } else { err.textContent = "Hmm, one of those isn't right. Try again 🙈"; err.hidden = false; } }
       catch (x) { err.textContent = "Couldn't connect. Check your internet and try again."; err.hidden = false; } });
     box.appendChild(f); return;
   }
