@@ -524,10 +524,10 @@ async function loadReveal() {
     const rows = await rpc("get_reveal", { p_secret: secret });
     revealShots.innerHTML = "";
     rows.forEach(r => { const im = document.createElement("img"); im.src = r.img; im.alt = "One of our old chats"; im.loading = "lazy"; revealShots.appendChild(im); });
-    if (blurred) blurred.hidden = true;
+    if (blurred) blurred.style.display = "none";
     document.querySelector(".peek h2").textContent = "10 years of us";
     document.querySelector(".peek .eyebrow").textContent = "Our 10th anniversary · unlocked";
-    document.querySelector(".peek .peek-note").hidden = true;
+    document.querySelector(".peek .peek-note").style.display = "none";
     revealNote.textContent = "The old chats I saved, from way back. From 2016 until we found our way back to each other 💕";
     revealLoaded = true;
   } catch (e) { revealNote.textContent = "Couldn't load them right now. Refresh in a moment."; }
