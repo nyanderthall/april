@@ -218,6 +218,10 @@ footer { text-align: center; font-size: 13px; color: var(--muted); }
       <div><b id="cdM">--</b><span>mins</span></div>
       <div><b id="cdS">--</b><span>secs</span></div>
     </div>
+    <div class="reveal" id="reveal" hidden>
+      <p class="peek-note" id="revealNote"></p>
+      <div class="shots" id="revealShots"></div>
+    </div>
   </section>
 
   <footer>Made by hand, just for you.</footer>
@@ -506,7 +510,29 @@ function renderBox(box) {
     catch (x) { err.textContent = "Couldn't send. Try again in a moment."; err.hidden = false; btn.disabled = false; btn.textContent = "Send"; } });
   box.appendChild(f);
 }
-const renderAll = () => { document.querySelectorAll(".cbox[data-target]").forEach(renderBox); if (typeof updLbBtn === "function" && !lb.hidden) updLbBtn(); };
+// ===== 10th anniversary reveal: the real screenshots, only after the three questions are answered =====
+const revealBox = document.getElementById("reveal"), revealNote = document.getElementById("revealNote"), revealShots = document.getElementById("revealShots");
+let revealLoaded = false;
+async function loadReveal() {
+  if (new Date() < anni) return;
+  revealBox.hidden = false;
+  const blurred = document.querySelector(".peek .shots:not(#revealShots)");
+  if (!secret) { revealNote.textContent = "🔒 Unlocked! Answer our three secret questions in any comment box to see them all."; return; }
+  if (revealLoaded) return;
+  revealNote.textContent = "Loading our old chats…";
+  try {
+    const rows = await rpc("get_reveal", { p_secret: secret });
+    revealShots.innerHTML = "";
+    rows.forEach(r => { const im = document.createElement("img"); im.src = r.img; im.alt = "One of our old chats"; im.loading = "lazy"; revealShots.appendChild(im); });
+    if (blurred) blurred.hidden = true;
+    document.querySelector(".peek h2").textContent = "10 years of us";
+    document.querySelector(".peek .eyebrow").textContent = "Our 10th anniversary · unlocked";
+    document.querySelector(".peek .peek-note").hidden = true;
+    revealNote.textContent = "The old chats I saved, from way back. From 2016 until we found our way back to each other 💕";
+    revealLoaded = true;
+  } catch (e) { revealNote.textContent = "Couldn't load them right now. Refresh in a moment."; }
+}
+const renderAll = () => { document.querySelectorAll(".cbox[data-target]").forEach(renderBox); loadReveal(); if (typeof updLbBtn === "function" && !lb.hidden) updLbBtn(); };
 const lbBox = document.getElementById("lbBox"), lbPanel = document.getElementById("lbPanel"), lbCBtn = document.getElementById("lbCBtn");
 const photoTarget = () => "photo:" + ALBUM[cur].split("/").pop();
 const updLbBtn = () => { const n = allComments ? allComments.filter(c => c.target === photoTarget()).length : 0; lbCBtn.textContent = "💬 " + (n ? n + (n === 1 ? " comment" : " comments") : "Comments"); };
